@@ -41,6 +41,7 @@
     left: 50%; transform: translateX(-50%);
     bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     padding: 10px 12px; max-width: min(96vw, 860px);
+    max-height: calc(100dvh - 24px); overflow-y: auto;
   }
   .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
   .row + .row { margin-top: 6px; }
@@ -54,6 +55,14 @@
   button.on { background: #0e7fb8; color: #fff; }
   button.warn { border-color: #c47b12; color: #8a5608; }
   button.warn.on { background: #c47b12; color: #fff; }
+  #showPanel {
+    display: none; position: fixed; z-index: 30; right: 12px;
+    bottom: calc(58px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    box-shadow: 0 8px 24px rgba(10,45,75,.28);
+  }
+  body.ui-hidden #info, body.ui-hidden #controls, body.ui-hidden #hint { display: none; }
+  body.ui-hidden #showPanel { display: inline-block; }
+  body.ui-hidden #watermark { display: block; right: auto; left: 12px; text-align: left; }
 
   #hint {
     position: fixed; z-index: 9; right: 12px; top: 12px;
@@ -82,7 +91,8 @@
     }
     #hint { display: none; }
     #watermark { display: none; }
-    #controls { width: calc(100vw - 16px); padding: 8px; }
+    #controls { width: calc(100vw - 16px); padding: 8px; max-height: 46dvh; }
+    #showPanel { bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     .row { gap: 5px; }
     button { padding: 7px 10px; font-size: 12.5px; min-height: 36px; }
     .row .cap { display: none; }
@@ -100,7 +110,7 @@
   <div class="body">
     <ul>
       <li style="--c:#0e7fb8"><b>Dinding partisi dari sisi dalam tiang column, full bidangnya — semi outdoor lewat celah atas.</b> Infill di dalam garis column, jadi column &amp; balok baja biru eksisting tetap terlihat dari luar. Rangka <b>besi hollow</b>, sisi luar <b>alloy sheet</b>, sisi dalam <b>gypsum putih</b> (bukan kaca), <b>tanpa jendela/bukaan di bidang dinding</b>. Satu-satunya bukaan angin adalah <b>celah antara tembok atas dan canopy ±0,80 m</b> mengelilingi ruangan (rangka hollow tetap, tanpa panel) — <b>angin masuk dari celah tembok atas dan canopy</b> itu. Sisi menghadap outdoor AC tetap tertutup. Pintu di D–E. Tekan “Lihat lapisan dinding”: <b>alloy bergeser keluar, gypsum bergeser ke dalam</b> ruangan, rangka hollow tetap di tengah, canopy terangkat, interior kelihatan.</li>
-      <li style="--c:#e3dcc8"><b>Canopy Alderon</b> (UPVC putih berprofil) dipasang <b>di atas column</b>, dibuat <b>miring ±5° turun dari A ke F</b> — sisi A (barat) tinggi, sisi F (timur) rendah — supaya air hujan mengalir ke sisi F. Di bawah canopy dipasang <b>lampu LED strip + lampu gantung</b> supaya interior terang dan gypsum putihnya memantulkan cahaya. Tekan “Buka canopy” untuk melihat interior.</li>
+      <li style="--c:#e3dcc8"><b>Canopy Alderon</b> (UPVC putih berprofil) dipasang <b>di atas column</b>, dibuat <b>miring ±5° turun dari A ke F</b> — sisi A (barat) tinggi, sisi F (timur) rendah — supaya air hujan mengalir ke sisi F. Di bawah canopy dipasang <b>lampu LED strip + lampu gantung</b> supaya interior terang dan gypsum putihnya memantulkan cahaya. Tekan “Buka canopy” untuk mengangkatnya, atau “Canopy: Tampil” untuk menghilangkan canopy sama sekali dan melihat interior dari atas.</li>
       <li style="--c:#7d8a93"><b>Talang air</b> di <b>sisi F</b> (tepi timur E–F, sisi rendah kemiringan A→F), lengkap dengan <b>pipa turun</b> di kedua ujungnya (dekat E dan dekat F) ke lantai atap.</li>
       <li style="--c:#b07a3f"><b>Lantai leveling PVC model parket</b> motif kayu di seluruh ruangan.</li>
       <li style="--c:#e8e8e8"><b>Outdoor AC di LUAR ruangan</b> — deretannya tetap di area terbuka lekukan C–D, garis partisi ditarik di depannya.</li>
@@ -126,13 +136,33 @@
   <div class="row">
     <span class="cap">Lapisan</span>
     <button type="button" id="btnCanopy" class="warn">Buka canopy</button>
+    <button type="button" id="btnCanopyVisible" class="warn on" aria-pressed="true">Canopy: Tampil</button>
     <button type="button" id="btnLayers" class="warn" aria-pressed="false">Lihat lapisan dinding</button>
     <button type="button" id="btnWalls" class="on" aria-pressed="true">Dinding partisi</button>
+    <button type="button" id="btnFrame" class="on" aria-pressed="true">Rangka hollow</button>
+    <button type="button" id="btnAlloy" class="on" aria-pressed="true">Alloy sheet</button>
+    <button type="button" id="btnGypsum" class="on" aria-pressed="true">Gypsum putih</button>
     <button type="button" id="btnBeams" class="on" aria-pressed="true">Balok biru</button>
+  </div>
+  <div class="row">
+    <span class="cap">Interior</span>
+    <button type="button" id="btnFloor" class="on" aria-pressed="true">Lantai PVC</button>
+    <button type="button" id="btnTrack" class="on" aria-pressed="true">Track Tamiya</button>
+    <button type="button" id="btnPit" class="on" aria-pressed="true">Meja pit</button>
+    <button type="button" id="btnDisplay" class="on" aria-pressed="true">Rak display</button>
+    <button type="button" id="btnBench" class="on" aria-pressed="true">Bangku kayu</button>
+    <button type="button" id="btnSofa" class="on" aria-pressed="true">Sofa &amp; banner</button>
+    <button type="button" id="btnBar" class="on" aria-pressed="true">Meja mini bar</button>
+  </div>
+  <div class="row">
+    <span class="cap">Panel</span>
+    <button type="button" id="btnShowAll">Tampilkan semua</button>
     <button type="button" id="btnLabels" class="on" aria-pressed="true">Label ukuran</button>
     <button type="button" id="btnSpin" aria-pressed="false">Putar otomatis</button>
+    <button type="button" id="btnHidePanel">Sembunyikan panel</button>
   </div>
 </nav>
+<button type="button" id="showPanel">Tampilkan panel</button>
 
 <div id="watermark">© Design by Frydho Agam</div>
 <div id="err" role="alert"></div>
@@ -471,6 +501,7 @@
      angin masuk dari antara tembok atas dan canopy.
      Rangka besi hollow di tengah, alloy sheet luar, gypsum dalam. */
   var wallsGroup = new THREE.Group(); scene.add(wallsGroup);
+  var frameGroup = new THREE.Group(); wallsGroup.add(frameGroup); // rangka hollow, bisa dihilangkan sendiri
   var INSET = 0.22;
   var VENT_GAP = 0.80; // celah ventilasi atas untuk angin masuk
   var alloyParts = [], gypsumParts = []; // kulit alloy digeser KELUAR, gypsum digeser KE DALAM (lihat lapisan)
@@ -481,12 +512,12 @@
     var outWorld = new THREE.Vector3(ox, 0, -oy);
     var topA = wallTopY(ax), topB = wallTopY(bx);
     // rangka hollow: rel bawah + rel antara baris panel
-    segment(ax, ay, bx, by, 0.05, 0.05, FLOOR, M.hollow, wallsGroup);
-    segment(ax, ay, bx, by, 0.05, 0.05, FLOOR + 1.15, M.hollow, wallsGroup);
-    segment(ax, ay, bx, by, 0.05, 0.05, FLOOR + 2.55, M.hollow, wallsGroup);
+    segment(ax, ay, bx, by, 0.05, 0.05, FLOOR, M.hollow, frameGroup);
+    segment(ax, ay, bx, by, 0.05, 0.05, FLOOR + 1.15, M.hollow, frameGroup);
+    segment(ax, ay, bx, by, 0.05, 0.05, FLOOR + 2.55, M.hollow, frameGroup);
     // rel tengah celah ventilasi atas, mengikuti kemiringan canopy A->F
     beamBetween(W(ax, ay, topA + VENT_GAP / 2), W(bx, by, topB + VENT_GAP / 2),
-      0.04, 0.04, M.hollow, wallsGroup);
+      0.04, 0.04, M.hollow, frameGroup);
     // stud hollow vertikal tiap ±0,6 m, naik terus sampai canopy
     // (di celah ventilasi atas stud tetap ada, panelnya yang tidak ada)
     var nStud = Math.max(1, Math.round(len / 0.6));
@@ -494,7 +525,7 @@
       var st = si / nStud;
       var studX = ax + (bx - ax) * st;
       var studTop = canopyUnder(studX) - 0.04;
-      planBox(studX, ay + (by - ay) * st, 0.06, 0.06, studTop - FLOOR, M.hollow, wallsGroup, FLOOR);
+      planBox(studX, ay + (by - ay) * st, 0.06, 0.06, studTop - FLOOR, M.hollow, frameGroup, FLOOR);
     }
     // kulit panel FULL: modul ±1,22 m; baris bawah 0-1,15, tengah
     // 1,15-2,55, atas sampai wallTop yang mengikuti kemiringan canopy
@@ -518,8 +549,8 @@
       }
     }
     // flashing penutup atas mengikuti kemiringan + skirting bawah
-    beamBetween(W(ax, ay, topA + 0.03), W(bx, by, topB + 0.03), 0.17, 0.07, M.alu, wallsGroup);
-    segment(ax, ay, bx, by, 0.15, 0.12, FLOOR, M.alu, wallsGroup);
+    beamBetween(W(ax, ay, topA + 0.03), W(bx, by, topB + 0.03), 0.17, 0.07, M.alu, frameGroup);
+    segment(ax, ay, bx, by, 0.15, 0.12, FLOOR, M.alu, frameGroup);
   }
   wallRun(INSET, INSET, INSET, 5.43 - INSET, -1, 0);                    // A-B barat, full
   wallRun(INSET, 5.43 - INSET, 6.10 + INSET, 5.43 - INSET, 0, 1);       // B-C (lekukan AC, tertutup)
@@ -559,10 +590,10 @@
   box(0.05, 0.55, 0.05, M.alu, 1.02, 1.15, 0.09, doorGroup);  // handle dalam
   doorGroup.rotation.y = -0.55;
   wallsGroup.add(doorGroup);
-  planBox(7.05, 13.60 - INSET, 0.1, 0.14, canopyUnder(7.05) - 0.04 - FLOOR, M.hollow, wallsGroup, FLOOR);
-  planBox(8.25, 13.60 - INSET, 0.1, 0.14, canopyUnder(8.25) - 0.04 - FLOOR, M.hollow, wallsGroup, FLOOR);
-  segment(7.05, 13.60 - INSET, 8.25, 13.60 - INSET, 0.14, 0.1, FLOOR + 2.35, M.hollow, wallsGroup);
-  segment(7.05, 13.60 - INSET, 8.25, 13.60 - INSET, 0.2, 0.04, FLOOR, M.alu, wallsGroup); // threshold
+  planBox(7.05, 13.60 - INSET, 0.1, 0.14, canopyUnder(7.05) - 0.04 - FLOOR, M.hollow, frameGroup, FLOOR);
+  planBox(8.25, 13.60 - INSET, 0.1, 0.14, canopyUnder(8.25) - 0.04 - FLOOR, M.hollow, frameGroup, FLOOR);
+  segment(7.05, 13.60 - INSET, 8.25, 13.60 - INSET, 0.14, 0.1, FLOOR + 2.35, M.hollow, frameGroup);
+  segment(7.05, 13.60 - INSET, 8.25, 13.60 - INSET, 0.2, 0.04, FLOOR, M.alu, frameGroup); // threshold
   // panel dinding di atas pintu sampai canopy
   var aboveDoorAlloy = panelPrism(7.05, 13.60 - INSET, 8.25, 13.60 - INSET, 0, 1, 0.045, 0.03,
     FLOOR + 2.45, wallTopY(7.05), wallTopY(8.25), M.alloy, wallsGroup);
@@ -888,17 +919,21 @@
 
   /* ---------- Interior: pit, display, banner ---------- */
   var interior = new THREE.Group(); scene.add(interior);
+  var pitGroup = new THREE.Group(); interior.add(pitGroup);           // meja pit + marshal + kursi
+  var displayGroup = new THREE.Group(); interior.add(displayGroup);   // rak display mobil
+  var sofaBannerGroup = new THREE.Group(); interior.add(sofaBannerGroup); // sofa + banner
+  var benchGroup = new THREE.Group(); interior.add(benchGroup);       // bangku kayu keliling + bantal
   function table(cx, cy, w, d) {
-    planBox(cx, cy, w, d, 0.06, M.table, interior, FLOOR + 0.72);
+    planBox(cx, cy, w, d, 0.06, M.table, pitGroup, FLOOR + 0.72);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) {
-      planBox(cx + s[0] * (w / 2 - 0.07), cy + s[1] * (d / 2 - 0.07), 0.06, 0.06, 0.72, M.tableLeg, interior, FLOOR);
+      planBox(cx + s[0] * (w / 2 - 0.07), cy + s[1] * (d / 2 - 0.07), 0.06, 0.06, 0.72, M.tableLeg, pitGroup, FLOOR);
     });
   }
   function stool(cx, cy, color) {
     var p = W(cx, cy, FLOOR + 0.46);
     var seat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 18), mat(color, 0.55));
-    seat.position.copy(p); seat.castShadow = true; interior.add(seat);
-    planBox(cx, cy, 0.07, 0.07, 0.44, M.tableLeg, interior, FLOOR);
+    seat.position.copy(p); seat.castShadow = true; pitGroup.add(seat);
+    planBox(cx, cy, 0.07, 0.07, 0.44, M.tableLeg, pitGroup, FLOOR);
   }
   // meja pit di area atas + kursi
   [8.6, 11.6].forEach(function (ty) {
@@ -906,29 +941,29 @@
     [8.2, 9.3, 10.4].forEach(function (sx, i) { stool(sx, ty - 0.85, [0xd63a35, 0x2456a6, 0xf2b01e][i]); });
     [12.5, 13.5].forEach(function (sx) { stool(sx, ty + 0.85, 0x2e9e5b); });
     // kotak peralatan + mobil pajangan di meja
-    planBox(8.6, ty + 0.15, 0.55, 0.35, 0.22, mat(0xd63a35, 0.5), interior, FLOOR + 0.78);
-    planBox(10.1, ty - 0.1, 0.4, 0.28, 0.16, mat(0x2456a6, 0.5), interior, FLOOR + 0.78);
+    planBox(8.6, ty + 0.15, 0.55, 0.35, 0.22, mat(0xd63a35, 0.5), pitGroup, FLOOR + 0.78);
+    planBox(10.1, ty - 0.1, 0.4, 0.28, 0.16, mat(0x2456a6, 0.5), pitGroup, FLOOR + 0.78);
   });
   // meja marshal menghadap track (sisi B-C)
   table(2.6, 4.82, 3.6, 0.7);
   [1.6, 2.6, 3.6].forEach(function (sx, i) { stool(sx, 4.82, [0x2456a6, 0xd63a35, 0x2e9e5b][i]); });
   // rak display mobil di dinding timur area atas
   for (var sh = 0; sh < 3; sh++) {
-    planBox(14.0, 10.2, 0.35, 4.6, 0.05, M.white, interior, FLOOR + 0.7 + sh * 0.55);
+    planBox(14.0, 10.2, 0.35, 4.6, 0.05, M.white, displayGroup, FLOOR + 0.7 + sh * 0.55);
     for (var ci = 0; ci < 7; ci++) {
       planBox(14.0, 8.35 + ci * 0.62, 0.16, 0.3, 0.09,
         mat([0xd63a35, 0xf2b01e, 0x2e9e5b, 0x2456a6, 0x8e44ad, 0xe67e22, 0x16a3a3][ci], 0.35),
-        interior, FLOOR + 0.75 + sh * 0.55);
+        displayGroup, FLOOR + 0.75 + sh * 0.55);
     }
   }
   // sofa santai dekat pintu
-  planBox(12.6, 12.78, 2.6, 0.85, 0.45, mat(0x31597e, 0.85), interior, FLOOR);
-  planBox(12.6, 13.15, 2.6, 0.22, 0.85, mat(0x2a4d6e, 0.85), interior, FLOOR);
+  planBox(12.6, 12.78, 2.6, 0.85, 0.45, mat(0x31597e, 0.85), sofaBannerGroup, FLOOR);
+  planBox(12.6, 13.15, 2.6, 0.22, 0.85, mat(0x2a4d6e, 0.85), sofaBannerGroup, FLOOR);
   // banner di dinding timur area track
   var banner = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15),
     new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.7 }));
   var bp = W(14.16, 2.7, FLOOR + 2.3);
-  banner.position.copy(bp); banner.rotation.y = -Math.PI / 2; interior.add(banner);
+  banner.position.copy(bp); banner.rotation.y = -Math.PI / 2; sofaBannerGroup.add(banner);
 
   /* Bangku panjang KAYU keliling menempel tembok dalam (perimeter bench).
      Dudukan & sandaran slat kayu bertekstur serat, badan kayu lebih gelap.
@@ -940,7 +975,7 @@
       return segment(
         ax + dx * 0.04 - ox * off, ay + dy * 0.04 - oy * off,
         bx - dx * 0.04 - ox * off, by - dy * 0.04 - oy * off,
-        thick, h, base, material, interior);
+        thick, h, base, material, benchGroup);
     }
     offSeg(0.20, 0.32, 0.30, FLOOR + 0.04, M.benchWoodDark);   // badan bangku kayu
     offSeg(0.20, 0.36, 0.05, FLOOR, M.benchWoodDark);          // plinth bawah
@@ -956,8 +991,8 @@
     for (var di = 0; di <= nPost; di++) {
       var t = di / nPost;
       var cx = ax + (bx - ax) * t - ox * 0.055, cy = ay + (by - ay) * t - oy * 0.055;
-      if (Math.abs(dx) > Math.abs(dy)) planBox(cx, cy, 0.07, 0.07, 0.62, M.benchWoodDark, interior, FLOOR + 0.36);
-      else planBox(cx, cy, 0.07, 0.07, 0.62, M.benchWoodDark, interior, FLOOR + 0.36);
+      if (Math.abs(dx) > Math.abs(dy)) planBox(cx, cy, 0.07, 0.07, 0.62, M.benchWoodDark, benchGroup, FLOOR + 0.36);
+      else planBox(cx, cy, 0.07, 0.07, 0.62, M.benchWoodDark, benchGroup, FLOOR + 0.36);
     }
   }
   benchRun(0.62, 0.22, 13.88, 0.22, 0, -1);        // tembok selatan F-A (menghadap track)
@@ -970,10 +1005,10 @@
   benchRun(14.26, 12.35, 14.26, 13.0, 1, 0);       // tembok timur dekat sofa
   // bantal aksen di bangku kayu selatan & timur
   [[3.2, 0.38, 0xd63a35], [7.4, 0.38, 0xf2b01e], [11.6, 0.38, 0x2e9e5b]].forEach(function (p) {
-    planBox(p[0], p[1], 0.4, 0.14, 0.4, mat(p[2], 0.85), interior, FLOOR + 0.40);
+    planBox(p[0], p[1], 0.4, 0.14, 0.4, mat(p[2], 0.85), benchGroup, FLOOR + 0.40);
   });
   [[14.10, 3.4, 0xf2b01e], [14.10, 6.2, 0xd63a35]].forEach(function (p) {
-    planBox(p[0], p[1], 0.14, 0.4, 0.4, mat(p[2], 0.85), interior, FLOOR + 0.40);
+    planBox(p[0], p[1], 0.14, 0.4, 0.4, mat(p[2], 0.85), benchGroup, FLOOR + 0.40);
   });
 
   /* ---------- Label dimensi & zona ---------- */
@@ -1089,8 +1124,19 @@
 
   var canopyOpen = false, canopyLift = 0;
   var btnCanopy = document.getElementById("btnCanopy");
+  var canopyVisible = true;
+  var btnCanopyVisible = document.getElementById("btnCanopyVisible");
+  function setCanopyVisible(v) {
+    canopyVisible = v;
+    canopyGroup.visible = v;
+    btnCanopyVisible.textContent = v ? "Canopy: Tampil" : "Canopy: Sembunyi";
+    btnCanopyVisible.classList.toggle("on", v);
+    btnCanopyVisible.setAttribute("aria-pressed", String(v));
+  }
+  btnCanopyVisible.addEventListener("click", function () { setCanopyVisible(!canopyVisible); });
   btnCanopy.addEventListener("click", function () {
     canopyOpen = !canopyOpen;
+    if (canopyOpen && !canopyVisible) setCanopyVisible(true);
     btnCanopy.textContent = canopyOpen ? "Tutup canopy" : "Buka canopy";
     btnCanopy.classList.toggle("on", canopyOpen);
   });
@@ -1107,22 +1153,58 @@
     if (layersOpen) flyTo({ pos: [layerPos.x, layerPos.y, layerPos.z], tgt: [layerTgt.x, layerTgt.y, layerTgt.z] });
     else flyTo(VIEWS.persp);
   });
+  var layerToggles = [];
+  function registerToggle(btn, isVisible, setVisible) {
+    function sync() {
+      btn.classList.toggle("on", isVisible());
+      btn.setAttribute("aria-pressed", String(isVisible()));
+    }
+    btn.addEventListener("click", function () { setVisible(!isVisible()); sync(); });
+    layerToggles.push({ set: function (v) { setVisible(v); sync(); } });
+    sync();
+  }
   function toggleBtn(id, group) {
-    var btn = document.getElementById(id);
-    btn.addEventListener("click", function () {
-      group.visible = !group.visible;
-      btn.classList.toggle("on", group.visible);
-      btn.setAttribute("aria-pressed", String(group.visible));
-    });
+    registerToggle(document.getElementById(id),
+      function () { return group.visible; },
+      function (v) { group.visible = v; });
+  }
+  function toggleParts(id, parts) {
+    var visible = true;
+    registerToggle(document.getElementById(id),
+      function () { return visible; },
+      function (v) {
+        visible = v;
+        parts.forEach(function (part) { part.m.visible = v; });
+      });
   }
   toggleBtn("btnWalls", wallsGroup);
+  toggleBtn("btnFrame", frameGroup);
+  toggleParts("btnAlloy", alloyParts);
+  toggleParts("btnGypsum", gypsumParts);
   toggleBtn("btnBeams", beamsGroup);
+  toggleBtn("btnFloor", floorGroup);
+  toggleBtn("btnTrack", trackGroup);
+  toggleBtn("btnPit", pitGroup);
+  toggleBtn("btnDisplay", displayGroup);
+  toggleBtn("btnBench", benchGroup);
+  toggleBtn("btnSofa", sofaBannerGroup);
+  toggleBtn("btnBar", barGroup);
   toggleBtn("btnLabels", labelsGroup);
+  document.getElementById("btnShowAll").addEventListener("click", function () {
+    setCanopyVisible(true);
+    layerToggles.forEach(function (t) { t.set(true); });
+  });
   var btnSpin = document.getElementById("btnSpin");
   btnSpin.addEventListener("click", function () {
     controls.autoRotate = !controls.autoRotate;
     btnSpin.classList.toggle("on", controls.autoRotate);
     btnSpin.setAttribute("aria-pressed", String(controls.autoRotate));
+  });
+  document.getElementById("btnHidePanel").addEventListener("click", function () {
+    document.body.classList.add("ui-hidden");
+  });
+  document.getElementById("showPanel").addEventListener("click", function () {
+    document.body.classList.remove("ui-hidden");
   });
   document.getElementById("infoToggle").addEventListener("click", function () {
     var info = document.getElementById("info");
