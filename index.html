@@ -81,8 +81,11 @@
     background: #7a1616; color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 13px;
   }
   @media (max-width: 640px) {
-    #info { max-width: calc(100vw - 24px); padding: 11px 13px 9px; max-height: calc(100dvh - 250px); }
-    #info h1 { font-size: 16.5px; }
+    #info { top: 8px; left: 8px; right: 8px; max-width: none; padding: 9px 12px 8px; max-height: 22dvh; }
+    #info .logo-nej { max-width: 168px; margin-bottom: 5px; }
+    #info h1 { font-size: 15px; }
+    #info .sub { display: none; }
+    #info .copyright { margin-bottom: 4px; font-size: 11.5px; }
     #info .body { display: none; }
     #info.open .body { display: block; }
     #infoToggle {
@@ -91,8 +94,15 @@
     }
     #hint { display: none; }
     #watermark { display: none; }
-    #controls { width: calc(100vw - 16px); padding: 8px; max-height: 46dvh; }
-    #showPanel { bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #controls { display: flex; flex-direction: column; width: calc(100vw - 16px); padding: 8px; max-height: 30dvh; bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #controls .row:last-child { order: -1; margin: 0 0 6px; }
+    #btnHidePanel { background: #0e7fb8; color: #fff; border-color: #0b5d88; }
+    #showPanel {
+      bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      min-height: 46px; padding: 11px 20px; font-size: 15px;
+      background: #0e7fb8; color: #fff; border-color: #0b5d88;
+    }
+    body.ui-hidden #watermark { font-size: 11px; padding: 5px 9px; }
     .row { gap: 5px; }
     button { padding: 7px 10px; font-size: 12.5px; min-height: 36px; }
     .row .cap { display: none; }
@@ -100,6 +110,7 @@
 </style>
 </head>
 <body>
+<script>if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) document.body.classList.add("ui-hidden");</script>
 <div id="scene" aria-label="Model 3D ruang Tamiya rooftop Indramayu"></div>
 
 <section class="panel" id="info">
@@ -159,10 +170,10 @@
     <button type="button" id="btnShowAll">Tampilkan semua</button>
     <button type="button" id="btnLabels" class="on" aria-pressed="true">Label ukuran</button>
     <button type="button" id="btnSpin" aria-pressed="false">Putar otomatis</button>
-    <button type="button" id="btnHidePanel">Sembunyikan panel</button>
+    <button type="button" id="btnHidePanel">✕ Tutup menu</button>
   </div>
 </nav>
-<button type="button" id="showPanel">Tampilkan panel</button>
+<button type="button" id="showPanel" aria-label="Buka menu">☰ Menu</button>
 
 <div id="watermark">© Design by Frydho Agam</div>
 <div id="err" role="alert"></div>
