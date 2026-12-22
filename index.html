@@ -94,8 +94,8 @@
     }
     #hint { display: none; }
     #watermark { display: none; }
-    #controls { display: flex; flex-direction: column; width: calc(100vw - 16px); padding: 8px; max-height: 30dvh; bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    #controls .row:last-child { order: -1; margin: 0 0 6px; }
+    #controls { display: flex; flex-direction: column; left: 8px; right: 8px; transform: none; width: auto; max-width: none; padding: 10px; max-height: 32dvh; overflow-x: hidden; bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #controls .row:last-child { order: -1; margin: 0 0 8px; }
     #btnHidePanel { background: #0e7fb8; color: #fff; border-color: #0b5d88; }
     #showPanel {
       bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -103,9 +103,10 @@
       background: #0e7fb8; color: #fff; border-color: #0b5d88;
     }
     body.ui-hidden #watermark { font-size: 11px; padding: 5px 9px; }
-    .row { gap: 5px; }
-    button { padding: 7px 10px; font-size: 12.5px; min-height: 36px; }
-    .row .cap { display: none; }
+    .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; min-width: 0; }
+    .row + .row { margin-top: 8px; }
+    .row .cap { display: block; grid-column: 1 / -1; text-align: left; margin: 0 0 1px; font-size: 10.5px; }
+    #controls button { width: 100%; min-width: 0; padding: 7px 4px; font-size: 12px; line-height: 1.15; min-height: 40px; white-space: normal; overflow-wrap: break-word; }
   }
 </style>
 </head>
@@ -138,7 +139,7 @@
 
 <nav class="panel" id="controls" aria-label="Kontrol tampilan 3D">
   <div class="row">
-    <span class="cap">Tampilan</span>
+    <span class="cap">Sudut pandang</span>
     <button type="button" data-view="persp" class="on">Perspektif</button>
     <button type="button" data-view="atas">Dari atas</button>
     <button type="button" data-view="dalam">Dalam ruangan</button>
