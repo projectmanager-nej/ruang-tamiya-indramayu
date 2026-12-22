@@ -758,6 +758,14 @@
   segment(6.10, 0, 6.10, 5.43, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
   segment(10.3, 0, 10.3, 5.43, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
   segment(6.10, 5.43, 14.48, 5.43, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
+  // pelengkap kotak-kotak blok kiri (klarifikasi Ido 23 Des 2026: balok
+  // biru di atas harusnya kotak-kotak, bagian kirinya hilang): bentang
+  // melintang x=0..6,10 selebar 6,10 m belum ada balok melintangnya,
+  // sedangkan sel blok kanan 4,20 x 2,70 m. Balok x=3,05 membagi bentang
+  // itu jadi dua sel 3,05 x 2,70 m, tersambung balok keliling F-A,
+  // balok tengah y=2,7, dan balok keliling B-C, sejajar balok melintang
+  // x=6,10 & x=10,30, sehingga grid atap kotak-kotak utuh seluruh area.
+  segment(3.05, 0, 3.05, 5.43, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
 
   /* ---------- Outdoor AC: DI LUAR partisi (lekukan C-D) ---------- */
   var acGroup = new THREE.Group(); scene.add(acGroup);
