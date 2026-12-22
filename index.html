@@ -752,6 +752,12 @@
   segment(6.10, 8.2, 14.48, 8.2, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
   segment(6.10, 10.9, 14.48, 10.9, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
   segment(10.3, 5.43, 10.3, 13.60, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
+  // balok tambahan pola H di strip selatan (garis merah Ido 23 Des 2026):
+  // dua balok melintang x=6,10 & x=10,30 dari tepi F-A ke garis y=5,43,
+  // disambung balok memanjang y=5,43 dari C ke tepi E-F
+  segment(6.10, 0, 6.10, 5.43, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
+  segment(10.3, 0, 10.3, 5.43, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
+  segment(6.10, 5.43, 14.48, 5.43, 0.4, 0.6, BEAM_Y, M.blueDark, beamsGroup);
 
   /* ---------- Outdoor AC: DI LUAR partisi (lekukan C-D) ---------- */
   var acGroup = new THREE.Group(); scene.add(acGroup);
