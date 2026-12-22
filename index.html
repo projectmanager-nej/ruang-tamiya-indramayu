@@ -37,20 +37,40 @@
   #info .note { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed rgba(20,70,110,.25); font-size: 11.5px; color: #7a5a1e; line-height: 1.45; }
   #infoToggle { display: none; }
 
+  /* Menu per kategori: Panel -> Sudut pandang -> Lapisan -> Interior.
+     Tiap kategori blok sendiri, tombol grid sama lebar & sama tinggi. */
   #controls {
     left: 50%; transform: translateX(-50%);
     bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    padding: 10px 12px; max-width: min(96vw, 860px);
-    max-height: calc(100dvh - 24px); overflow-y: auto;
+    padding: 10px; width: min(96vw, 860px);
+    max-height: min(58dvh, calc(100dvh - 24px)); overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
-  .row + .row { margin-top: 6px; }
-  .row .cap { font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #5b7a93; margin-right: 2px; }
+  .cat {
+    background: rgba(232,244,251,.55);
+    border: 1px solid rgba(20,70,110,.14);
+    border-radius: 12px; padding: 8px 10px 10px;
+  }
+  .cat-title {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 0 8px; font-size: 11px; font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase; color: #41657f;
+  }
+  .cat-title::after { content: ""; flex: 1; border-top: 1px solid rgba(20,70,110,.18); }
+  .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .cat-interior .cat-grid button:last-child { grid-column: span 2; }
   button {
     min-height: 38px; padding: 8px 14px; border-radius: 999px;
     border: 1.5px solid #0e7fb8; background: #fff; color: #0b5d88;
     font: 600 13.5px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer;
   }
+  #controls button {
+    width: 100%; min-width: 0; height: 42px; min-height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 6px 8px; font-size: 13px; line-height: 1.15;
+    white-space: normal; overflow-wrap: break-word;
+  }
+  #btnHidePanel { background: #0e7fb8; color: #fff; border-color: #0b5d88; }
   button:hover { background: #e8f4fb; }
   button.on { background: #0e7fb8; color: #fff; }
   button.warn { border-color: #c47b12; color: #8a5608; }
@@ -94,19 +114,18 @@
     }
     #hint { display: none; }
     #watermark { display: none; }
-    #controls { display: flex; flex-direction: column; left: 8px; right: 8px; transform: none; width: auto; max-width: none; padding: 10px; max-height: 32dvh; overflow-x: hidden; bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    #controls .row:last-child { order: -1; margin: 0 0 8px; }
-    #btnHidePanel { background: #0e7fb8; color: #fff; border-color: #0b5d88; }
+    #controls { left: 8px; right: 8px; transform: none; width: auto; max-width: none; padding: 8px; gap: 8px; max-height: 34dvh; bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    .cat { padding: 7px 8px 8px; border-radius: 11px; }
+    .cat-title { margin-bottom: 7px; font-size: 10.5px; }
+    .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cat-interior .cat-grid button:last-child { grid-column: 1 / -1; }
     #showPanel {
       bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       min-height: 46px; padding: 11px 20px; font-size: 15px;
       background: #0e7fb8; color: #fff; border-color: #0b5d88;
     }
     body.ui-hidden #watermark { font-size: 11px; padding: 5px 9px; }
-    .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; min-width: 0; }
-    .row + .row { margin-top: 8px; }
-    .row .cap { display: block; grid-column: 1 / -1; text-align: left; margin: 0 0 1px; font-size: 10.5px; }
-    #controls button { width: 100%; min-width: 0; padding: 7px 4px; font-size: 12px; line-height: 1.15; min-height: 40px; white-space: normal; overflow-wrap: break-word; }
+    #controls button { height: 44px; min-height: 44px; padding: 6px 4px; font-size: 12.5px; }
   }
 </style>
 </head>
@@ -138,41 +157,49 @@
 <div id="hint">Seret untuk memutar · cubit / scroll untuk zoom</div>
 
 <nav class="panel" id="controls" aria-label="Kontrol tampilan 3D">
-  <div class="row">
-    <span class="cap">Sudut pandang</span>
-    <button type="button" data-view="persp" class="on">Perspektif</button>
-    <button type="button" data-view="atas">Dari atas</button>
-    <button type="button" data-view="dalam">Dalam ruangan</button>
-    <button type="button" data-view="ac">Area outdoor AC</button>
-  </div>
-  <div class="row">
-    <span class="cap">Lapisan</span>
-    <button type="button" id="btnCanopy" class="warn">Buka canopy</button>
-    <button type="button" id="btnCanopyVisible" class="warn on" aria-pressed="true">Canopy: Tampil</button>
-    <button type="button" id="btnLayers" class="warn" aria-pressed="false">Lihat lapisan dinding</button>
-    <button type="button" id="btnWalls" class="on" aria-pressed="true">Dinding partisi</button>
-    <button type="button" id="btnFrame" class="on" aria-pressed="true">Rangka hollow</button>
-    <button type="button" id="btnAlloy" class="on" aria-pressed="true">Alloy sheet</button>
-    <button type="button" id="btnGypsum" class="on" aria-pressed="true">Gypsum putih</button>
-    <button type="button" id="btnBeams" class="on" aria-pressed="true">Balok biru</button>
-  </div>
-  <div class="row">
-    <span class="cap">Interior</span>
-    <button type="button" id="btnFloor" class="on" aria-pressed="true">Lantai PVC</button>
-    <button type="button" id="btnTrack" class="on" aria-pressed="true">Track Tamiya</button>
-    <button type="button" id="btnPit" class="on" aria-pressed="true">Meja pit</button>
-    <button type="button" id="btnDisplay" class="on" aria-pressed="true">Rak display</button>
-    <button type="button" id="btnBench" class="on" aria-pressed="true">Bangku kayu</button>
-    <button type="button" id="btnSofa" class="on" aria-pressed="true">Sofa &amp; banner</button>
-    <button type="button" id="btnBar" class="on" aria-pressed="true">Meja mini bar</button>
-  </div>
-  <div class="row">
-    <span class="cap">Panel</span>
-    <button type="button" id="btnShowAll">Tampilkan semua</button>
-    <button type="button" id="btnLabels" class="on" aria-pressed="true">Label ukuran</button>
-    <button type="button" id="btnSpin" aria-pressed="false">Putar otomatis</button>
-    <button type="button" id="btnHidePanel">✕ Tutup menu</button>
-  </div>
+  <section class="cat cat-panel" aria-label="Kategori Panel">
+    <h2 class="cat-title">Panel</h2>
+    <div class="cat-grid">
+      <button type="button" id="btnHidePanel">✕ Tutup menu</button>
+      <button type="button" id="btnShowAll">Tampilkan semua</button>
+      <button type="button" id="btnLabels" class="on" aria-pressed="true">Label ukuran</button>
+      <button type="button" id="btnSpin" aria-pressed="false">Putar otomatis</button>
+    </div>
+  </section>
+  <section class="cat cat-view" aria-label="Kategori Sudut pandang">
+    <h2 class="cat-title">Sudut pandang</h2>
+    <div class="cat-grid">
+      <button type="button" data-view="persp" class="on">Perspektif</button>
+      <button type="button" data-view="atas">Dari atas</button>
+      <button type="button" data-view="dalam">Dalam ruangan</button>
+      <button type="button" data-view="ac">Area outdoor AC</button>
+    </div>
+  </section>
+  <section class="cat cat-layer" aria-label="Kategori Lapisan">
+    <h2 class="cat-title">Lapisan</h2>
+    <div class="cat-grid">
+      <button type="button" id="btnCanopy" class="warn">Buka canopy</button>
+      <button type="button" id="btnCanopyVisible" class="warn on" aria-pressed="true">Canopy: Tampil</button>
+      <button type="button" id="btnLayers" class="warn" aria-pressed="false">Lihat lapisan dinding</button>
+      <button type="button" id="btnWalls" class="on" aria-pressed="true">Dinding partisi</button>
+      <button type="button" id="btnFrame" class="on" aria-pressed="true">Rangka hollow</button>
+      <button type="button" id="btnAlloy" class="on" aria-pressed="true">Alloy sheet</button>
+      <button type="button" id="btnGypsum" class="on" aria-pressed="true">Gypsum putih</button>
+      <button type="button" id="btnBeams" class="on" aria-pressed="true">Balok biru</button>
+    </div>
+  </section>
+  <section class="cat cat-interior" aria-label="Kategori Interior">
+    <h2 class="cat-title">Interior</h2>
+    <div class="cat-grid">
+      <button type="button" id="btnFloor" class="on" aria-pressed="true">Lantai PVC</button>
+      <button type="button" id="btnTrack" class="on" aria-pressed="true">Track Tamiya</button>
+      <button type="button" id="btnPit" class="on" aria-pressed="true">Meja pit</button>
+      <button type="button" id="btnDisplay" class="on" aria-pressed="true">Rak display</button>
+      <button type="button" id="btnBench" class="on" aria-pressed="true">Bangku kayu</button>
+      <button type="button" id="btnSofa" class="on" aria-pressed="true">Sofa &amp; banner</button>
+      <button type="button" id="btnBar" class="on" aria-pressed="true">Meja mini bar</button>
+    </div>
+  </section>
 </nav>
 <button type="button" id="showPanel" aria-label="Buka menu">☰ Menu</button>
 
