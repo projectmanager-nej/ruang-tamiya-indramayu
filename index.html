@@ -351,9 +351,17 @@
   });
   var signTex = canvasTex(1024, 160, function (g, w, h) {
     g.fillStyle = "#f4f6f7"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#0e6ea8"; g.font = "900 92px Arial, sans-serif";
+    g.fillStyle = "#0e6ea8";
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText("PLN Nusantara Power", w / 2, h / 2 + 4);
+    // auto-fit: kecilkan huruf sampai teks muat utuh dengan margin 48px
+    // tiap sisi (teks lama kepotong kedua ujungnya)
+    var signText = "PLTU UP Indramayu", signSize = 92;
+    g.font = "900 " + signSize + "px Arial, sans-serif";
+    while (g.measureText(signText).width > w - 96 && signSize > 40) {
+      signSize -= 4;
+      g.font = "900 " + signSize + "px Arial, sans-serif";
+    }
+    g.fillText(signText, w / 2, h / 2 + 4);
   });
 
   /* ---------- Material ---------- */
@@ -517,7 +525,7 @@
   segment(px0, py1, px0, py0, 0.28, 0.95, 0, M.parapet);
   segment(px0, py0, px1, py0, 0.4, 0.1, 0.95, M.concrete);
   segment(px1, py1, px0, py1, 0.4, 0.1, 0.95, M.concrete);
-  // signage PLN di tepi selatan
+  // signage PLTU UP Indramayu di tepi selatan
   var sign = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.0, 0.18),
     [M.white, M.white, M.white, M.white, new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.5 }), M.white]);
   var sp = W(10.5, -0.95, 1.75); sign.position.copy(sp); sign.castShadow = true; scene.add(sign);
