@@ -25,25 +25,29 @@
     box-shadow: 0 8px 28px rgba(10,45,75,.22);
     backdrop-filter: blur(6px);
   }
-  #info { top: 12px; left: 12px; max-width: 340px; padding: 14px 16px 12px;
-          max-height: calc(100dvh - 156px); overflow-y: auto; }
-  #info .logo-nej { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 0 10px; }
+  /* Desktop: panel judul ringkas kiri atas, detail dilipat */
+  #info { top: 12px; left: 12px; width: 300px; max-width: calc(100vw - 24px);
+          padding: 12px 14px 11px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+  #info .logo-nej { display: block; width: 100%; max-width: 220px; height: auto; margin: 0 0 8px; }
+  #info .body { display: none; }
+  #info.open .body { display: block; max-height: 42dvh; overflow-y: auto; margin-top: 8px; padding-right: 4px; }
   #info .copyright { margin: 0 0 9px; font-size: 12.5px; font-weight: 700; color: #0b5d88; letter-spacing: .2px; }
-  #info h1 { margin: 0 0 2px; font-size: 19px; line-height: 1.2; letter-spacing: .2px; }
-  #info .sub { margin: 0 0 10px; font-size: 12.5px; color: #4a6a84; }
+  #info h1 { margin: 0 0 2px; font-size: 17px; line-height: 1.2; letter-spacing: .2px; }
+  #info .sub { margin: 0 0 7px; font-size: 12px; line-height: 1.4; color: #4a6a84; }
   #info ul { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; }
   #info li { padding: 3px 0 3px 18px; position: relative; }
   #info li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 8px; height: 8px; border-radius: 2px; background: var(--c,#0e7fb8); }
   #info .note { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed rgba(20,70,110,.25); font-size: 11.5px; color: #7a5a1e; line-height: 1.45; }
-  #infoToggle { display: none; }
+  #infoToggle { display: inline-block; min-height: 32px; padding: 5px 12px; font-size: 12.5px; }
 
   /* Menu per kategori: Panel -> Sudut pandang -> Lapisan -> Interior.
      Tiap kategori blok sendiri, tombol grid sama lebar & sama tinggi. */
+  /* Desktop: panel tombol ramping menempel kanan, model bebas di tengah */
   #controls {
-    left: 50%; transform: translateX(-50%);
-    bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    padding: 10px; width: min(96vw, 860px);
-    max-height: min(58dvh, calc(100dvh - 24px)); overflow-y: auto; overflow-x: hidden;
+    top: 12px; right: 12px; left: auto; transform: none;
+    bottom: calc(52px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding: 10px; width: 320px; max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 64px); overflow-y: auto; overflow-x: hidden;
     display: flex; flex-direction: column; gap: 8px;
   }
   .cat {
@@ -57,17 +61,17 @@
     letter-spacing: 1px; text-transform: uppercase; color: #41657f;
   }
   .cat-title::after { content: ""; flex: 1; border-top: 1px solid rgba(20,70,110,.18); }
-  .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .cat-interior .cat-grid button:last-child { grid-column: span 2; }
+  .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .cat-interior .cat-grid button:last-child { grid-column: 1 / -1; }
   button {
     min-height: 38px; padding: 8px 14px; border-radius: 999px;
     border: 1.5px solid #0e7fb8; background: #fff; color: #0b5d88;
     font: 600 13.5px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer;
   }
   #controls button {
-    width: 100%; min-width: 0; height: 42px; min-height: 42px;
+    width: 100%; min-width: 0; height: 40px; min-height: 40px;
     display: flex; align-items: center; justify-content: center;
-    text-align: center; padding: 6px 8px; font-size: 13px; line-height: 1.15;
+    text-align: center; padding: 6px 6px; font-size: 12.5px; line-height: 1.15;
     white-space: normal; overflow-wrap: break-word;
   }
   #btnHidePanel { background: #0e7fb8; color: #fff; border-color: #0b5d88; }
@@ -85,7 +89,7 @@
   body.ui-hidden #watermark { display: block; right: auto; left: 12px; text-align: left; }
 
   #hint {
-    position: fixed; z-index: 9; right: 12px; top: 12px;
+    position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); top: 12px; white-space: nowrap;
     font-size: 12px; color: #2c5878; background: rgba(255,255,255,.75);
     padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(20,70,110,.15);
   }
@@ -101,20 +105,20 @@
     background: #7a1616; color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 13px;
   }
   @media (max-width: 640px) {
-    #info { top: 8px; left: 8px; right: 8px; max-width: none; padding: 9px 12px 8px; max-height: 22dvh; }
+    #info { top: 8px; left: 8px; right: 8px; width: auto; max-width: none; padding: 9px 12px 8px; max-height: 22dvh; }
     #info .logo-nej { max-width: 168px; margin-bottom: 5px; }
     #info h1 { font-size: 15px; }
     #info .sub { display: none; }
     #info .copyright { margin-bottom: 4px; font-size: 11.5px; }
     #info .body { display: none; }
-    #info.open .body { display: block; }
+    #info.open .body { display: block; max-height: none; overflow: visible; }
     #infoToggle {
       display: inline-block; margin-top: 6px; min-height: 34px; padding: 6px 12px;
       font-size: 12.5px;
     }
     #hint { display: none; }
     #watermark { display: none; }
-    #controls { left: 8px; right: 8px; transform: none; width: auto; max-width: none; padding: 8px; gap: 8px; max-height: 34dvh; bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #controls { top: auto; left: 8px; right: 8px; transform: none; width: auto; max-width: none; padding: 8px; gap: 8px; max-height: 34dvh; bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
     .cat { padding: 7px 8px 8px; border-radius: 11px; }
     .cat-title { margin-bottom: 7px; font-size: 10.5px; }
     .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
