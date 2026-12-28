@@ -238,10 +238,10 @@
   /* ---------- Renderer / scene / kamera ---------- */
   var container = document.getElementById("scene");
   var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); // REALISM_V5_AO: maks 2 demi HP
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap; // REALISM_V5_AO: bayangan lembut
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -269,11 +269,11 @@
   var sun = new THREE.DirectionalLight(0xfff2dd, 2.25);
   sun.position.set(-18, 26, 12);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
-  sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
-  sun.shadow.camera.far = 70;
-  sun.shadow.bias = -0.0004;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+  sun.shadow.camera.near = 4; sun.shadow.camera.far = 60;
+  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.025; sun.shadow.radius = 4;
   scene.add(sun);
   var fill = new THREE.DirectionalLight(0xcfe4f5, 0.7);
   fill.position.set(16, 10, -14);
@@ -286,7 +286,7 @@
     var t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.needsUpdate = true;
-    t.anisotropy = 8;
+    t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); // REALISM_V5_AO
     if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
     return t;
   }
@@ -504,7 +504,7 @@
      shading lampu tetap jalan di atasnya. */
   function texMat(tex, rough, metal, extra) {
     // metalness dibatasi: tanpa envMap, metalness tinggi = permukaan hitam
-    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.38, roughness: rough, metalness: Math.min(metal || 0, 0.15) });
+    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, roughness: rough, metalness: Math.min(metal || 0, 0.15) });
     // PHOTO_TEXTURE_V4_UV: extra.color/emissive harus .set(), bukan menimpa
     // objek THREE.Color dengan angka (uniform rusak -> permukaan hitam).
     if (extra) for (var k in extra) {
@@ -527,7 +527,7 @@
     roofGreen: texMat(roofGreenTex, 0.95),
     roofSlab: texMat(concreteTex, 0.95),
     parapet: texMat(concreteTex, 0.9),
-    parquet: new THREE.MeshStandardMaterial({ color: 0xffffff, map: parquetTex, emissive: 0xffffff, emissiveMap: parquetTex, emissiveIntensity: 0.3, roughness: 0.5, metalness: 0.02 }),
+    parquet: new THREE.MeshStandardMaterial({ color: 0xffffff, map: parquetTex, emissive: 0xffffff, emissiveMap: parquetTex, emissiveIntensity: 0.18, roughness: 0.5, metalness: 0.02 }),
     platformEdge: mat(0x8a5a2b, 0.7),
     alu: texMat(aluTex, 0.35, 0.85),
     // dinding: alloy sheet (luar) — rangka besi hollow — gypsum (dalam)
@@ -544,9 +544,9 @@
     gutter: mat(0x8d979f, 0.35, 0.65),
     gutterIn: mat(0x6d777f, 0.45, 0.6),
     // bangku panjang kayu
-    benchWood: new THREE.MeshStandardMaterial({ color: 0xffffff, map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.3, roughness: 0.6 }),
-    benchWoodLight: new THREE.MeshStandardMaterial({ map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.3, color: 0xe8c9a0, roughness: 0.55 }),
-    benchWoodDark: new THREE.MeshStandardMaterial({ map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.3, color: 0x9a7a58, roughness: 0.7 }),
+    benchWood: new THREE.MeshStandardMaterial({ color: 0xffffff, map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.18, roughness: 0.6 }),
+    benchWoodLight: new THREE.MeshStandardMaterial({ map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.18, color: 0xe8c9a0, roughness: 0.55 }),
+    benchWoodDark: new THREE.MeshStandardMaterial({ map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.18, color: 0x9a7a58, roughness: 0.7 }),
     blueSteel: texMat(blueSteelTex, 0.45, 0.35),
     blueDark: texMat(blueSteelTex, 0.5, 0.35, { color: 0x9fc6dd }),
     acBody: mat(0xe9ebec, 0.55, 0.15),
@@ -766,7 +766,7 @@
   // panah angin: masuk HANYA lewat celah antara tembok atas dan canopy
   // (tengah celah = underside canopy - VENT_GAP/2), keluar di celah timur
   var windMat = new THREE.MeshStandardMaterial({ color: 0x1493d6, roughness: 0.4,
-    transparent: true, opacity: 0.8, emissive: 0x0b5d88, emissiveIntensity: 0.35 });
+    transparent: true, opacity: 0.8, emissive: 0x0b5d88, emissiveIntensity: 0.185 });
   function windArrow(x0, y0, x1, y1, h, rotX, rotZ) {
     beamBetween(W(x0, y0, h), W(x1, y1, h), 0.07, 0.07, windMat, wallsGroup);
     var cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 14), windMat);
@@ -1490,6 +1490,130 @@
         uv[k2 * 2 + 1] = (proj[k2 * 2 + 1] - minV) / rangeV;
       }
       geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    });
+  })();
+
+
+  /* REALISM_V5_AO: paket realistis aman HP, tanpa library/postprocessing baru.
+     - Baked ambient occlusion: contact shadow gradasi alpha di bawah
+       bench/meja/track/display/sofa/bar + strip AO kaki dinding dalam +
+       sudut ruangan. aoMap sengaja tidak dipakai: UV tekstur ber-repeat
+       akan men-tile AO-nya salah; contact plane pasti jalan di semua GPU.
+     - Environment reflection: PMREM dari tekstur equirect prosedural
+       canvas (gradasi langit + blob matahari + tanah), envMapIntensity
+       moderat supaya metal tidak hitam dan permukaan tidak washed out.
+     - Background gradasi langit canvas, fog tipis diselaraskan horizon.
+     Tone mapping ACESFilmic + sRGB + hemisphere/sun/fill sudah ada,
+     dipertahankan; shadow jadi PCFSoft 2048 rapat ke bangunan. */
+  (function realismV5() {
+    // --- langit gradasi + environment ---
+    var skyC = document.createElement("canvas"); skyC.width = 512; skyC.height = 256;
+    var sg = skyC.getContext("2d");
+    var grad = sg.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#7db9e2"); grad.addColorStop(0.45, "#bfe0f2");
+    grad.addColorStop(0.52, "#e8f3f8"); grad.addColorStop(0.56, "#c9c2ae");
+    grad.addColorStop(1, "#8f8672");
+    sg.fillStyle = grad; sg.fillRect(0, 0, 512, 256);
+    var sunBlob = sg.createRadialGradient(150, 62, 2, 150, 62, 70);
+    sunBlob.addColorStop(0, "rgba(255,250,230,1)");
+    sunBlob.addColorStop(0.25, "rgba(255,240,200,.75)");
+    sunBlob.addColorStop(1, "rgba(255,240,200,0)");
+    sg.fillStyle = sunBlob; sg.fillRect(0, 0, 512, 256);
+    var skyTex = new THREE.CanvasTexture(skyC);
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    skyTex.mapping = THREE.EquirectangularReflectionMapping;
+    try {
+      var pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromEquirectangular(skyTex).texture;
+      pmrem.dispose();
+    } catch (e) { scene.environment = skyTex; }
+    var bgC = document.createElement("canvas"); bgC.width = 4; bgC.height = 512;
+    var bg = bgC.getContext("2d");
+    var bgrad = bg.createLinearGradient(0, 0, 0, 512);
+    bgrad.addColorStop(0, "#8fc3e8"); bgrad.addColorStop(0.55, "#cfe7f5");
+    bgrad.addColorStop(0.78, "#eef5f2"); bgrad.addColorStop(1, "#d9e2d2");
+    bg.fillStyle = bgrad; bg.fillRect(0, 0, 4, 512);
+    var bgTex = new THREE.CanvasTexture(bgC);
+    bgTex.colorSpace = THREE.SRGBColorSpace;
+    scene.background = bgTex;
+    scene.fog = new THREE.Fog(0xdcecf4, 60, 150);
+    scene.traverse(function (o) {
+      if (!o.isMesh) return;
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function (mm) {
+        if (mm && "envMapIntensity" in mm) mm.envMapIntensity = 0.5;
+      });
+    });
+
+    // --- baked AO: tekstur gradasi ---
+    function radialAOTexture() {
+      var c = document.createElement("canvas"); c.width = c.height = 256;
+      var g = c.getContext("2d");
+      var rg = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+      rg.addColorStop(0, "rgba(18,22,26,.55)");
+      rg.addColorStop(0.55, "rgba(18,22,26,.32)");
+      rg.addColorStop(1, "rgba(18,22,26,0)");
+      g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+      var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+    function stripAOTexture() {
+      var c = document.createElement("canvas"); c.width = 64; c.height = 256;
+      var g = c.getContext("2d");
+      var lg = g.createLinearGradient(0, 0, 0, 256);
+      lg.addColorStop(0, "rgba(18,22,26,.5)");
+      lg.addColorStop(1, "rgba(18,22,26,0)");
+      g.fillStyle = lg; g.fillRect(0, 0, 64, 256);
+      var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+    var aoMat = new THREE.MeshBasicMaterial({ map: radialAOTexture(), transparent: true, depthWrite: false });
+    var stripMat = new THREE.MeshBasicMaterial({ map: stripAOTexture(), transparent: true, depthWrite: false });
+    var aoGroup = new THREE.Group(); aoGroup.name = "REALISM_V5_AO"; scene.add(aoGroup);
+    function contactShadow(group, pad, y) {
+      if (!group) return;
+      var bb = new THREE.Box3().setFromObject(group);
+      if (bb.isEmpty()) return;
+      var size = new THREE.Vector3(); bb.getSize(size);
+      var center = new THREE.Vector3(); bb.getCenter(center);
+      var plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(size.x + pad * 2, size.z + pad * 2), aoMat);
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.set(center.x, y, center.z);
+      plane.renderOrder = 2;
+      aoGroup.add(plane);
+    }
+    // contact shadow di bawah perabot & track (di atas parket FLOOR)
+    contactShadow(benchGroup, 0.35, FLOOR + 0.012);
+    contactShadow(pitGroup, 0.3, FLOOR + 0.014);
+    contactShadow(displayGroup, 0.3, FLOOR + 0.013);
+    contactShadow(sofaBannerGroup, 0.3, FLOOR + 0.015);
+    contactShadow(barGroup, 0.3, FLOOR + 0.016);
+    contactShadow(trackGroup, 0.45, FLOOR + 0.011);
+    // strip AO kaki dinding dalam, mengikuti tiap sisi denah
+    SIDES.forEach(function (side) {
+      var a = PTS[side.a], b = PTS[side.b];
+      var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      var mid = W((a[0] + b[0]) / 2 - side.out[0] * 0.55,
+                  (a[1] + b[1]) / 2 - side.out[1] * 0.55, FLOOR + 0.017);
+      var stripGeo = new THREE.PlaneGeometry(len, 1.1);
+      stripGeo.rotateX(-Math.PI / 2); // tepi gelap gradasi (v=1) menghadap -Z
+      var strip = new THREE.Mesh(stripGeo, stripMat);
+      // putar supaya tepi gelap menempel kaki dinding (arah keluar denah)
+      strip.rotation.y = Math.atan2(-side.out[0], side.out[1]);
+      strip.position.copy(mid);
+      strip.renderOrder = 3;
+      aoGroup.add(strip);
+    });
+    // AO sudut ruangan
+    ORDER.forEach(function (key) {
+      var p = PTS[key];
+      var corner = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), aoMat);
+      corner.rotation.x = -Math.PI / 2;
+      var wp = W(p[0], p[1], FLOOR + 0.018);
+      corner.position.copy(wp);
+      corner.renderOrder = 3;
+      aoGroup.add(corner);
     });
   })();
 
