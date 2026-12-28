@@ -364,6 +364,142 @@
     g.fillText(signText, w / 2, h / 2 + 4);
   });
 
+
+  /* ---------- PHOTO_TEXTURE_V1: tekstur fotorealistik prosedural ----------
+     Semua digambar via canvas (self-contained, tanpa hotlink eksternal):
+     noise halus + gradasi + garis sambungan supaya permukaan tidak flat. */
+  function noiseOver(g, w, h, n, alpha, dark) {
+    for (var i = 0; i < n; i++) {
+      var v = Math.random();
+      g.fillStyle = dark && v < 0.5 ? "rgba(40,40,40," + alpha + ")" : "rgba(255,255,255," + alpha + ")";
+      g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+  }
+  function streaks(g, w, h, n, color, vertical) {
+    g.strokeStyle = color; g.lineWidth = 1;
+    for (var i = 0; i < n; i++) {
+      g.beginPath();
+      if (vertical) { var x = Math.random() * w; g.moveTo(x, 0); g.lineTo(x + (Math.random() * 6 - 3), h); }
+      else { var y = Math.random() * h; g.moveTo(0, y); g.lineTo(w, y + (Math.random() * 6 - 3)); }
+      g.stroke();
+    }
+  }
+  // Beton rooftop / parapet: abu bertekstur, noda air, garis nat
+  var concreteTex = canvasTex(512, 512, function (g, w, h) {
+    g.fillStyle = "#a9aca5"; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 26; i++) {
+      var gr = g.createRadialGradient(Math.random() * w, Math.random() * h, 4, Math.random() * w, Math.random() * h, 60 + Math.random() * 90);
+      gr.addColorStop(0, "rgba(120,124,116,.20)"); gr.addColorStop(1, "rgba(120,124,116,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+    noiseOver(g, w, h, 9000, 0.10, true);
+    g.strokeStyle = "rgba(90,94,88,.55)"; g.lineWidth = 3;
+    g.strokeRect(1, 1, w - 2, h - 2);
+    g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  }, [6, 6]);
+  // Permukaan rooftop hijau (waterproofing): hijau kusam berbutir
+  var roofGreenTex = canvasTex(512, 512, function (g, w, h) {
+    g.fillStyle = "#7d9b78"; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 22; i++) {
+      var gr = g.createRadialGradient(Math.random() * w, Math.random() * h, 4, Math.random() * w, Math.random() * h, 50 + Math.random() * 110);
+      gr.addColorStop(0, i % 2 ? "rgba(96,124,92,.25)" : "rgba(150,175,140,.22)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+    noiseOver(g, w, h, 8000, 0.09, true);
+    g.strokeStyle = "rgba(84,110,80,.5)"; g.lineWidth = 3; g.strokeRect(1, 1, w - 2, h - 2);
+  }, [8, 8]);
+  // Alloy sheet dinding luar: panel metal, garis sambungan + sekrup, sheen vertikal
+  var alloyTex = canvasTex(512, 512, function (g, w, h) {
+    var gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, "#ccd4da"); gr.addColorStop(0.5, "#dde4e9"); gr.addColorStop(1, "#c6cfd6");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    streaks(g, w, h, 130, "rgba(255,255,255,.10)", true);
+    streaks(g, w, h, 90, "rgba(110,125,138,.10)", true);
+    noiseOver(g, w, h, 2500, 0.05, true);
+    g.strokeStyle = "rgba(96,110,122,.75)"; g.lineWidth = 3;
+    g.strokeRect(1, 1, w - 2, h - 2);
+    g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
+    g.fillStyle = "rgba(90,104,116,.9)";
+    [26, w / 2 - 26, w / 2 + 26, w - 26].forEach(function (x) {
+      [26, h - 26].forEach(function (y) { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); });
+    });
+  }, [2, 1]);
+  // Gypsum dalam: putih hangat, noise sangat halus, garis sambungan papan samar
+  var gypsumTex = canvasTex(512, 512, function (g, w, h) {
+    g.fillStyle = "#fbfaf7"; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 14; i++) {
+      var gr = g.createRadialGradient(Math.random() * w, Math.random() * h, 4, Math.random() * w, Math.random() * h, 70 + Math.random() * 110);
+      gr.addColorStop(0, "rgba(232,228,218,.20)"); gr.addColorStop(1, "rgba(232,228,218,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+    noiseOver(g, w, h, 6000, 0.045, true);
+    g.strokeStyle = "rgba(205,200,188,.55)"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
+  }, [2, 1]);
+  // Canopy Alderon UPVC: gelombang trapesium, highlight/shadow berulang
+  var alderonTex = canvasTex(512, 256, function (g, w, h) {
+    g.fillStyle = "#f4f1e8"; g.fillRect(0, 0, w, h);
+    var period = w / 8;
+    for (var x = 0; x < w; x++) {
+      var t = (x % period) / period;
+      var shade = 0.82 + 0.18 * Math.sin(t * Math.PI * 2 - Math.PI / 2) * -1;
+      g.fillStyle = "rgb(" + Math.round(246 * shade) + "," + Math.round(242 * shade) + "," + Math.round(230 * shade) + ")";
+      g.fillRect(x, 0, 1, h);
+    }
+    streaks(g, w, h, 60, "rgba(190,182,160,.12)", true);
+    noiseOver(g, w, h, 2200, 0.05, true);
+    g.fillStyle = "rgba(170,160,140,.5)"; g.fillRect(0, h - 4, w, 4);
+  }, [10, 3]);
+  // Baja cat (kolom/balok biru & hollow): cat metal, gores halus, sedikit karat tepi
+  function paintedSteelTex(base, hi, lo, repeat) {
+    return canvasTex(256, 256, function (g, w, h) {
+      var gr = g.createLinearGradient(0, 0, w, h);
+      gr.addColorStop(0, hi); gr.addColorStop(0.5, base); gr.addColorStop(1, lo);
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      streaks(g, w, h, 80, "rgba(255,255,255,.07)", true);
+      streaks(g, w, h, 60, "rgba(0,0,0,.08)", true);
+      noiseOver(g, w, h, 2600, 0.07, true);
+      for (var i = 0; i < 12; i++) {
+        g.fillStyle = "rgba(122,72,40,.16)";
+        g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 3 + Math.random() * 9, 2 + Math.random() * 5, 0, 0, Math.PI * 2); g.fill();
+      }
+    }, repeat);
+  }
+  var blueSteelTex = paintedSteelTex("#0e7fb8", "#1493d6", "#0a6496", [3, 1]);
+  var hollowTex = paintedSteelTex("#323b44", "#46525e", "#232a31", [2, 1]);
+  var aluTex = paintedSteelTex("#39434c", "#55626e", "#2a323a", [2, 1]);
+  // Track Tamiya: permukaan biru bertekstur + garis lane samar
+  var trackTex = canvasTex(512, 512, function (g, w, h) {
+    g.fillStyle = "#2456a6"; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 18; i++) {
+      var gr = g.createRadialGradient(Math.random() * w, Math.random() * h, 4, Math.random() * w, Math.random() * h, 60 + Math.random() * 100);
+      gr.addColorStop(0, i % 2 ? "rgba(28,66,128,.25)" : "rgba(70,120,190,.20)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+    noiseOver(g, w, h, 7000, 0.07, true);
+    g.strokeStyle = "rgba(255,255,255,.28)"; g.lineWidth = 4; g.setLineDash([26, 20]);
+    [h * 0.25, h * 0.5, h * 0.75].forEach(function (y) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); });
+    g.setLineDash([]);
+  }, [4, 4]);
+  var trackWallTex = canvasTex(256, 128, function (g, w, h) {
+    g.fillStyle = "#f2f3f4"; g.fillRect(0, 0, w, h);
+    noiseOver(g, w, h, 1800, 0.06, true);
+    g.fillStyle = "rgba(214,58,53,.85)"; g.fillRect(0, 0, w, 12); g.fillRect(0, h - 12, w, 12);
+    g.strokeStyle = "rgba(160,168,175,.7)"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
+  }, [6, 1]);
+  // Meja / permukaan terang
+  var tableTex = canvasTex(256, 256, function (g, w, h) {
+    g.fillStyle = "#e8e2d6"; g.fillRect(0, 0, w, h);
+    streaks(g, w, h, 70, "rgba(190,175,150,.18)", false);
+    noiseOver(g, w, h, 2400, 0.05, true);
+  }, [2, 2]);
+  function texMat(tex, rough, metal, extra) {
+    var m = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.6, roughness: rough, metalness: metal || 0 });
+    if (extra) for (var k in extra) m[k] = extra[k];
+    return m;
+  }
+
   /* ---------- Material ---------- */
   function mat(color, rough, metal, extra) {
     var m = new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.8 : rough, metalness: metal || 0 });
@@ -371,41 +507,41 @@
     return m;
   }
   var M = {
-    roofGreen: mat(0x7d9b78, 0.95),
-    roofSlab: mat(0x9aa39c, 0.95),
-    parapet: mat(0xb9bcb6, 0.9),
-    parquet: new THREE.MeshStandardMaterial({ map: parquetTex, roughness: 0.55, metalness: 0.02 }),
+    roofGreen: texMat(roofGreenTex, 0.95),
+    roofSlab: texMat(concreteTex, 0.95),
+    parapet: texMat(concreteTex, 0.9),
+    parquet: new THREE.MeshStandardMaterial({ map: parquetTex, bumpMap: parquetTex, bumpScale: 0.5, roughness: 0.5, metalness: 0.02 }),
     platformEdge: mat(0x8a5a2b, 0.7),
-    alu: mat(0x39434c, 0.35, 0.85),
+    alu: texMat(aluTex, 0.35, 0.85),
     // dinding: alloy sheet (luar) — rangka besi hollow — gypsum (dalam)
-    alloy: mat(0xd3d9de, 0.38, 0.35, { side: THREE.DoubleSide, transparent: true }),
-    alloy2: mat(0xc3ccd3, 0.42, 0.35, { side: THREE.DoubleSide, transparent: true }),
-    hollow: mat(0x323b44, 0.45, 0.55),
+    alloy: texMat(alloyTex, 0.38, 0.35, { side: THREE.DoubleSide, transparent: true }),
+    alloy2: texMat(alloyTex, 0.42, 0.35, { side: THREE.DoubleSide, transparent: true, color: 0xdfe6eb }),
+    hollow: texMat(hollowTex, 0.45, 0.55),
     // gypsum sisi dalam: PUTIH bersih di semua bidang dalam
-    gypsum: mat(0xffffff, 0.92, 0, { side: THREE.DoubleSide, transparent: true }),
-    gypsum2: mat(0xf8f8f6, 0.92, 0, { side: THREE.DoubleSide, transparent: true }),
+    gypsum: texMat(gypsumTex, 0.92, 0, { side: THREE.DoubleSide, transparent: true }),
+    gypsum2: texMat(gypsumTex, 0.92, 0, { side: THREE.DoubleSide, transparent: true, color: 0xf2f0ea }),
     // canopy Alderon UPVC putih berprofil + flashing tepi
-    alderon: mat(0xf8f6ef, 0.55, 0, { side: THREE.DoubleSide, transparent: true }),
-    alderonRib: mat(0xeee9dc, 0.55, 0, { transparent: true }),
+    alderon: texMat(alderonTex, 0.55, 0, { side: THREE.DoubleSide, transparent: true }),
+    alderonRib: texMat(alderonTex, 0.55, 0, { transparent: true, color: 0xe9e2d2 }),
     flashing: mat(0xb9c0c6, 0.4, 0.5, { transparent: true }),
     gutter: mat(0x8d979f, 0.35, 0.65),
     gutterIn: mat(0x6d777f, 0.45, 0.6),
     // bangku panjang kayu
-    benchWood: new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.6 }),
+    benchWood: new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodTex, bumpScale: 0.5, roughness: 0.6 }),
     benchWoodLight: new THREE.MeshStandardMaterial({ map: woodTex, color: 0xe8c9a0, roughness: 0.55 }),
     benchWoodDark: new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a7a58, roughness: 0.7 }),
-    blueSteel: mat(0x0e7fb8, 0.45, 0.35),
-    blueDark: mat(0x0a5d88, 0.5, 0.35),
+    blueSteel: texMat(blueSteelTex, 0.45, 0.35),
+    blueDark: texMat(blueSteelTex, 0.5, 0.35, { color: 0x9fc6dd }),
     acBody: mat(0xe9ebec, 0.55, 0.15),
     acGrille: new THREE.MeshStandardMaterial({ map: grilleTex, roughness: 0.7 }),
     dark: mat(0x2c333a, 0.7),
     blackPanel: mat(0x17191c, 0.85),
     white: mat(0xf5f6f6, 0.6),
-    concrete: mat(0xa8aba4, 0.95),
-    trackSurf: mat(0x2456a6, 0.5),
-    trackWall: mat(0xf2f3f4, 0.5),
+    concrete: texMat(concreteTex, 0.95),
+    trackSurf: texMat(trackTex, 0.5),
+    trackWall: texMat(trackWallTex, 0.5),
     trackRed: mat(0xd63a35, 0.5),
-    table: mat(0xe8e2d6, 0.6),
+    table: texMat(tableTex, 0.6),
     tableLeg: mat(0x4a545e, 0.4, 0.7),
     leaf: mat(0x4d8f3f, 0.9),
     pipe: mat(0xc7ccd0, 0.5, 0.4)
