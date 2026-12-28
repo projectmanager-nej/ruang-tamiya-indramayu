@@ -499,9 +499,12 @@
      yang sama mengacaukan normal di GPU HP sampai permukaan jadi hitam total
      (bukti: material map tanpa bump, grille AC + papan nama, tampil normal).
      Tekstur warna saja, material color putih, warna dasar tetap terang. */
+  /* PHOTO_TEXTURE_V3: emissiveMap dari tekstur yang sama — permukaan
+     bertekstur dijamin terlihat terang apa pun pencahayaan/shadow di GPU HP,
+     shading lampu tetap jalan di atasnya. */
   function texMat(tex, rough, metal, extra) {
     // metalness dibatasi: tanpa envMap, metalness tinggi = permukaan hitam
-    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, roughness: rough, metalness: Math.min(metal || 0, 0.15) });
+    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.38, roughness: rough, metalness: Math.min(metal || 0, 0.15) });
     if (extra) for (var k in extra) m[k] = extra[k];
     return m;
   }
@@ -516,7 +519,7 @@
     roofGreen: texMat(roofGreenTex, 0.95),
     roofSlab: texMat(concreteTex, 0.95),
     parapet: texMat(concreteTex, 0.9),
-    parquet: new THREE.MeshStandardMaterial({ color: 0xffffff, map: parquetTex, roughness: 0.5, metalness: 0.02 }),
+    parquet: new THREE.MeshStandardMaterial({ color: 0xffffff, map: parquetTex, emissive: 0xffffff, emissiveMap: parquetTex, emissiveIntensity: 0.3, roughness: 0.5, metalness: 0.02 }),
     platformEdge: mat(0x8a5a2b, 0.7),
     alu: texMat(aluTex, 0.35, 0.85),
     // dinding: alloy sheet (luar) — rangka besi hollow — gypsum (dalam)
@@ -533,9 +536,9 @@
     gutter: mat(0x8d979f, 0.35, 0.65),
     gutterIn: mat(0x6d777f, 0.45, 0.6),
     // bangku panjang kayu
-    benchWood: new THREE.MeshStandardMaterial({ color: 0xffffff, map: woodTex, roughness: 0.6 }),
-    benchWoodLight: new THREE.MeshStandardMaterial({ map: woodTex, color: 0xe8c9a0, roughness: 0.55 }),
-    benchWoodDark: new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a7a58, roughness: 0.7 }),
+    benchWood: new THREE.MeshStandardMaterial({ color: 0xffffff, map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.3, roughness: 0.6 }),
+    benchWoodLight: new THREE.MeshStandardMaterial({ map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.3, color: 0xe8c9a0, roughness: 0.55 }),
+    benchWoodDark: new THREE.MeshStandardMaterial({ map: woodTex, emissive: 0xffffff, emissiveMap: woodTex, emissiveIntensity: 0.3, color: 0x9a7a58, roughness: 0.7 }),
     blueSteel: texMat(blueSteelTex, 0.45, 0.35),
     blueDark: texMat(blueSteelTex, 0.5, 0.35, { color: 0x9fc6dd }),
     acBody: mat(0xe9ebec, 0.55, 0.15),
