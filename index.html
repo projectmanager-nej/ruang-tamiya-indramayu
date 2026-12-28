@@ -285,6 +285,7 @@
     draw(c.getContext("2d"), w, h);
     var t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
     t.anisotropy = 8;
     if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
     return t;
@@ -494,8 +495,13 @@
     streaks(g, w, h, 70, "rgba(190,175,150,.18)", false);
     noiseOver(g, w, h, 2400, 0.05, true);
   }, [2, 2]);
+  /* PHOTO_TEXTURE_V2_FIX: bumpMap dicabut — bumpScale 0.6 dari tekstur warna
+     yang sama mengacaukan normal di GPU HP sampai permukaan jadi hitam total
+     (bukti: material map tanpa bump, grille AC + papan nama, tampil normal).
+     Tekstur warna saja, material color putih, warna dasar tetap terang. */
   function texMat(tex, rough, metal, extra) {
-    var m = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.6, roughness: rough, metalness: metal || 0 });
+    // metalness dibatasi: tanpa envMap, metalness tinggi = permukaan hitam
+    var m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, roughness: rough, metalness: Math.min(metal || 0, 0.15) });
     if (extra) for (var k in extra) m[k] = extra[k];
     return m;
   }
@@ -510,7 +516,7 @@
     roofGreen: texMat(roofGreenTex, 0.95),
     roofSlab: texMat(concreteTex, 0.95),
     parapet: texMat(concreteTex, 0.9),
-    parquet: new THREE.MeshStandardMaterial({ map: parquetTex, bumpMap: parquetTex, bumpScale: 0.5, roughness: 0.5, metalness: 0.02 }),
+    parquet: new THREE.MeshStandardMaterial({ color: 0xffffff, map: parquetTex, roughness: 0.5, metalness: 0.02 }),
     platformEdge: mat(0x8a5a2b, 0.7),
     alu: texMat(aluTex, 0.35, 0.85),
     // dinding: alloy sheet (luar) — rangka besi hollow — gypsum (dalam)
@@ -527,7 +533,7 @@
     gutter: mat(0x8d979f, 0.35, 0.65),
     gutterIn: mat(0x6d777f, 0.45, 0.6),
     // bangku panjang kayu
-    benchWood: new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodTex, bumpScale: 0.5, roughness: 0.6 }),
+    benchWood: new THREE.MeshStandardMaterial({ color: 0xffffff, map: woodTex, roughness: 0.6 }),
     benchWoodLight: new THREE.MeshStandardMaterial({ map: woodTex, color: 0xe8c9a0, roughness: 0.55 }),
     benchWoodDark: new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a7a58, roughness: 0.7 }),
     blueSteel: texMat(blueSteelTex, 0.45, 0.35),
