@@ -505,14 +505,22 @@
   function texMat(tex, rough, metal, extra) {
     // metalness dibatasi: tanpa envMap, metalness tinggi = permukaan hitam
     var m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.38, roughness: rough, metalness: Math.min(metal || 0, 0.15) });
-    if (extra) for (var k in extra) m[k] = extra[k];
+    // PHOTO_TEXTURE_V4_UV: extra.color/emissive harus .set(), bukan menimpa
+    // objek THREE.Color dengan angka (uniform rusak -> permukaan hitam).
+    if (extra) for (var k in extra) {
+      if ((k === "color" || k === "emissive") && m[k] && m[k].set) m[k].set(extra[k]);
+      else m[k] = extra[k];
+    }
     return m;
   }
 
   /* ---------- Material ---------- */
   function mat(color, rough, metal, extra) {
     var m = new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.8 : rough, metalness: metal || 0 });
-    if (extra) for (var k in extra) m[k] = extra[k];
+    if (extra) for (var k in extra) {
+      if ((k === "color" || k === "emissive") && m[k] && m[k].set) m[k].set(extra[k]);
+      else m[k] = extra[k];
+    }
     return m;
   }
   var M = {
@@ -1427,6 +1435,63 @@
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
+
+
+  /* PHOTO_TEXTURE_V4_UV: geometri custom panelPrism (dinding alloy/gypsum)
+     dan lembaran canopy dibuat dengan UV semua nol, jadi material ber-map
+     sampling satu titik sudut tekstur dan di GPU HP tampil hitam total
+     (termasuk emissiveMap). Generator ini membuat UV planar untuk setiap
+     mesh ber-map yang UV-nya hilang / semua nol: posisi dunia vertex
+     diproyeksikan ke bidang dominan normalnya (normal terbesar), lalu
+     dinormalisasi 0..1 terhadap bounding box proyeksi geometri itu,
+     sehingga repeat tekstur yang sudah diatur tetap masuk akal. */
+  (function generateMissingUVs() {
+    scene.updateMatrixWorld(true);
+    var usage = {};
+    scene.traverse(function (o) { if (o.isMesh && o.geometry) usage[o.geometry.uuid] = (usage[o.geometry.uuid] || 0) + 1; });
+    var done = {};
+    scene.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      var hasMap = mats.some(function (mm) { return mm && (mm.map || mm.emissiveMap); });
+      if (!hasMap) return;
+      var geo = o.geometry;
+      var uvAttr = geo.attributes.uv;
+      var uvBad = !uvAttr;
+      if (uvAttr) {
+        uvBad = true;
+        for (var i = 0; i < uvAttr.count; i++) {
+          if (Math.abs(uvAttr.getX(i)) > 1e-6 || Math.abs(uvAttr.getY(i)) > 1e-6) { uvBad = false; break; }
+        }
+      }
+      if (!uvBad) return;
+      if (usage[geo.uuid] > 1 && done[geo.uuid]) { geo = geo.clone(); o.geometry = geo; }
+      else if (done[geo.uuid]) return;
+      done[geo.uuid] = true;
+      if (!geo.attributes.normal) geo.computeVertexNormals();
+      var pos = geo.attributes.position, nor = geo.attributes.normal;
+      var v = new THREE.Vector3(), n = new THREE.Vector3();
+      var proj = [], minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+      for (var j = 0; j < pos.count; j++) {
+        v.fromBufferAttribute(pos, j).applyMatrix4(o.matrixWorld);
+        n.fromBufferAttribute(nor, j).transformDirection(o.matrixWorld);
+        var ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z), pu, pv;
+        if (ay >= ax && ay >= az) { pu = v.x; pv = v.z; }
+        else if (ax >= az) { pu = v.z; pv = v.y; }
+        else { pu = v.x; pv = v.y; }
+        proj.push(pu, pv);
+        if (pu < minU) minU = pu; if (pu > maxU) maxU = pu;
+        if (pv < minV) minV = pv; if (pv > maxV) maxV = pv;
+      }
+      var rangeU = (maxU - minU) || 1, rangeV = (maxV - minV) || 1;
+      var uv = new Float32Array(pos.count * 2);
+      for (var k2 = 0; k2 < pos.count; k2++) {
+        uv[k2 * 2] = (proj[k2 * 2] - minU) / rangeU;
+        uv[k2 * 2 + 1] = (proj[k2 * 2 + 1] - minV) / rangeV;
+      }
+      geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    });
+  })();
 
   /* ---------- Loop ---------- */
   var lastT = performance.now();
